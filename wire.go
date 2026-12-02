@@ -1,5 +1,7 @@
 package tricount
 
+import "encoding/json"
+
 // This file holds the API's JSON shapes and their conversion to the domain
 // types. Every quirk of the API lives here and nowhere else:
 //
@@ -25,9 +27,11 @@ type wireRegistry struct {
 	PublicIdentifierToken string  `json:"public_identifier_token"`
 	MembershipUUIDActive  *string `json:"membership_uuid_active"`
 
-	Memberships                  []map[string]wireMembership        `json:"memberships"`
-	AllRegistryEntry             []map[string]wireEntry             `json:"all_registry_entry"`
-	AllRegistryGalleryAttachment []map[string]wireGalleryAttachment `json:"all_registry_gallery_attachment"`
+	Memberships      []map[string]wireMembership `json:"memberships"`
+	AllRegistryEntry []map[string]wireEntry      `json:"all_registry_entry"`
+	// AllRegistryGalleryAttachment is decoded element by element: see
+	// decodeGalleryAttachment.
+	AllRegistryGalleryAttachment []json.RawMessage `json:"all_registry_gallery_attachment"`
 }
 
 func (w wireRegistry) toDomain() (*Tricount, error) {
@@ -75,12 +79,10 @@ func (w wireRegistry) toDomain() (*Tricount, error) {
 		}
 		t.Transactions = append(t.Transactions, tx)
 	}
-	for _, wrapper := range w.AllRegistryGalleryAttachment {
-		g, ok := firstValue(wrapper)
-		if !ok {
-			continue
+	for _, raw := range w.AllRegistryGalleryAttachment {
+		if g, ok := decodeGalleryAttachment(raw); ok {
+			t.Gallery = append(t.Gallery, g.toDomain())
 		}
-		t.Gallery = append(t.Gallery, g.toDomain())
 	}
 	return t, nil
 }
@@ -234,6 +236,8 @@ func (w wireEntry) toDomain() (*Transaction, error) {
 }
 
 type wireGalleryAttachment struct {
+	// UUID is set when the element comes unwrapped.
+	UUID           string `json:"uuid"`
 	MembershipUUID string `json:"membership_uuid"`
 	Attachment     struct {
 		ID          int64  `json:"id"`
@@ -246,10 +250,34 @@ type wireGalleryAttachment struct {
 	} `json:"attachment"`
 }
 
+// decodeGalleryAttachment decodes one element of a registry's gallery.
+// Unlike the other lists, the registry payload has been seen sending these
+// elements unwrapped ({"uuid": "...", ...} instead of
+// {"RegistryGalleryAttachment": {...}}), so both shapes are accepted. An
+// element of any other shape is skipped rather than failing the whole
+// registry: the gallery is the least important part of a tricount.
+func decodeGalleryAttachment(raw json.RawMessage) (wireGalleryAttachment, bool) {
+	var wrapped map[string]wireGalleryAttachment
+	if err := json.Unmarshal(raw, &wrapped); err == nil {
+		if g, ok := firstValue(wrapped); ok {
+			return g, true
+		}
+	}
+	var flat wireGalleryAttachment
+	if err := json.Unmarshal(raw, &flat); err == nil {
+		return flat, true
+	}
+	return wireGalleryAttachment{}, false
+}
+
 func (w wireGalleryAttachment) toDomain() *GalleryAttachment {
+	uuid := w.Attachment.UUID
+	if uuid == "" {
+		uuid = w.UUID
+	}
 	g := &GalleryAttachment{
 		AttachmentID: w.Attachment.ID,
-		UUID:         w.Attachment.UUID,
+		UUID:         uuid,
 		ContentType:  w.Attachment.ContentType,
 		UploaderUUID: w.MembershipUUID,
 	}

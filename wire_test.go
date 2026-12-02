@@ -1,6 +1,7 @@
 package tricount
 
 import (
+	"encoding/json"
 	"os"
 	"testing"
 	"time"
@@ -275,5 +276,33 @@ func TestArchivedStatus(t *testing.T) {
 	}
 	if tri.LinkedMember() != nil {
 		t.Error("LinkedMember should be nil when nothing is linked")
+	}
+}
+
+// TestDecodeUnwrappedGallery covers a registry whose gallery elements come
+// without the single-key wrapper, as the live API sent them, and one of a
+// shape nobody knows, which must not stop the registry from decoding.
+func TestDecodeUnwrappedGallery(t *testing.T) {
+	body := []byte(`{"id": 1, "uuid": "r", "title": "Trip", "currency": "EUR", "created": "2024-01-02 03:04:05.000000",
+		"all_registry_gallery_attachment": [
+			{"uuid": "ffffffff-0000-4000-8000-000000000006", "membership_uuid": "aaaaaaaa-0000-4000-8000-000000000001",
+			 "attachment": {"id": 777, "content_type": "image/png", "urls": [{"type": "ORIGINAL", "url": "https://example.invalid/a.png"}]}},
+			{"uuid": ["not", "a", "string"]}
+		]}`)
+	var w wireRegistry
+	if err := json.Unmarshal(body, &w); err != nil {
+		t.Fatalf("decoding: %v", err)
+	}
+	tri, err := w.toDomain()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tri.Title != "Trip" || len(tri.Gallery) != 1 {
+		t.Fatalf("title %q, %d gallery attachments, want Trip and 1", tri.Title, len(tri.Gallery))
+	}
+	g := tri.Gallery[0]
+	if g.UUID != "ffffffff-0000-4000-8000-000000000006" || g.AttachmentID != 777 || g.ContentType != "image/png" ||
+		g.OriginalURL != "https://example.invalid/a.png" || g.UploaderUUID != "aaaaaaaa-0000-4000-8000-000000000001" {
+		t.Errorf("gallery attachment %+v", g)
 	}
 }
