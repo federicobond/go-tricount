@@ -109,15 +109,19 @@
         ],
         "all_registry_gallery_attachment": [
           {
-            "RegistryGalleryAttachment": {
-              "membership_uuid": "aaaaaaaa-0000-4000-8000-000000000001",
-              "attachment": {
-                "id": 12345,
-                "uuid": "eeeeeeee-0000-4000-8000-000000000005",
-                "content_type": "image/jpeg",
-                "urls": [{ "type": "ORIGINAL", "url": "https://example.invalid/img.jpg" }]
-              }
-            }
+            "uuid": "ffffffff-0000-4000-8000-000000000006",
+            "created": "2024-05-02 10:00:00.000000",
+            "updated": "2024-05-02 10:00:01.000000",
+            "user_id": 11111111,
+            "attachment": {
+              "id": 12345,
+              "description": "",
+              "content_type": "image/jpeg",
+              "extension_type": "ATTACHMENT_REGISTRY",
+              "urls": [{ "type": "ORIGINAL", "url": "https://example.invalid/img.jpg" }],
+              "uuid": "eeeeeeee-0000-4000-8000-000000000005"
+            },
+            "membership_uuid": "aaaaaaaa-0000-4000-8000-000000000001"
           }
         ]
       }

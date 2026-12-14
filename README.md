@@ -216,7 +216,8 @@ comment.
 | Update and delete transactions | yes |
 | Transaction attachments | yes |
 | Locally computed balances and settlement plans | yes |
-| Tricount gallery | **no** — the API accepts an upload and returns a UUID, then lists nothing. See `UploadGalleryAttachment`. |
+| Tricount gallery: list and delete | yes |
+| Tricount gallery: upload | **no** — the API accepts an upload and returns a UUID, but the image never appears. See `UploadGalleryAttachment`. |
 | Server-side settlement endpoints | **no** — `POST /registry-settlement` returns 404 `Route not found`. Use `Settle`. |
 
 Both "no" rows were confirmed against the live API, not assumed. The methods

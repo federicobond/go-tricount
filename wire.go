@@ -25,9 +25,10 @@ type wireRegistry struct {
 	PublicIdentifierToken string  `json:"public_identifier_token"`
 	MembershipUUIDActive  *string `json:"membership_uuid_active"`
 
-	Memberships                  []map[string]wireMembership        `json:"memberships"`
-	AllRegistryEntry             []map[string]wireEntry             `json:"all_registry_entry"`
-	AllRegistryGalleryAttachment []map[string]wireGalleryAttachment `json:"all_registry_gallery_attachment"`
+	Memberships      []map[string]wireMembership `json:"memberships"`
+	AllRegistryEntry []map[string]wireEntry      `json:"all_registry_entry"`
+	// AllRegistryGalleryAttachment comes bare, unlike the other lists.
+	AllRegistryGalleryAttachment []wireGalleryAttachment `json:"all_registry_gallery_attachment"`
 }
 
 func (w wireRegistry) toDomain() (*Tricount, error) {
@@ -75,9 +76,9 @@ func (w wireRegistry) toDomain() (*Tricount, error) {
 		}
 		t.Transactions = append(t.Transactions, tx)
 	}
-	for _, wrapper := range w.AllRegistryGalleryAttachment {
-		g, ok := firstValue(wrapper)
-		if !ok {
+	for _, g := range w.AllRegistryGalleryAttachment {
+		// A null or empty element decodes to the zero value.
+		if g.UUID == "" {
 			continue
 		}
 		t.Gallery = append(t.Gallery, g.toDomain())
@@ -233,11 +234,17 @@ func (w wireEntry) toDomain() (*Transaction, error) {
 	return tx, nil
 }
 
+// wireGalleryAttachment is one gallery image. The registry payload sends it
+// bare, unlike its other lists; the gallery-attachment endpoint wraps it in
+// {"RegistryGalleryAttachment": ...} as usual.
 type wireGalleryAttachment struct {
+	// UUID identifies the gallery entry, and is what the
+	// gallery-attachment/{uuid} path takes. Attachment.UUID is the stored
+	// file's own and is rejected there with a 404.
+	UUID           string `json:"uuid"`
 	MembershipUUID string `json:"membership_uuid"`
 	Attachment     struct {
 		ID          int64  `json:"id"`
-		UUID        string `json:"uuid"`
 		ContentType string `json:"content_type"`
 		URLs        []struct {
 			Type string `json:"type"`
@@ -249,7 +256,7 @@ type wireGalleryAttachment struct {
 func (w wireGalleryAttachment) toDomain() *GalleryAttachment {
 	g := &GalleryAttachment{
 		AttachmentID: w.Attachment.ID,
-		UUID:         w.Attachment.UUID,
+		UUID:         w.UUID,
 		ContentType:  w.Attachment.ContentType,
 		UploaderUUID: w.MembershipUUID,
 	}

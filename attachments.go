@@ -102,11 +102,11 @@ func sameIDs(a, b []int64) bool {
 }
 
 // ListGalleryAttachments returns the images attached to the tricount itself
-// rather than to a particular transaction.
+// rather than to a particular transaction. GetTricount returns the same list
+// in Tricount.Gallery.
 //
-// Against an anonymous device this has only ever been observed to return an
-// empty list, including straight after a successful UploadGalleryAttachment.
-// See that method for what is known.
+// It lists images added from the Tricount app. Images uploaded with
+// UploadGalleryAttachment never appear; see that method.
 func (c *Client) ListGalleryAttachments(ctx context.Context, t *Tricount) ([]*GalleryAttachment, error) {
 	if err := checkTricount(t); err != nil {
 		return nil, err
@@ -124,6 +124,9 @@ func (c *Client) ListGalleryAttachments(ctx context.Context, t *Tricount) ([]*Ga
 	}
 	out := make([]*GalleryAttachment, 0, len(wires))
 	for _, w := range wires {
+		if w.UUID == "" {
+			continue
+		}
 		out = append(out, w.toDomain())
 	}
 	return out, nil
@@ -135,9 +138,9 @@ func (c *Client) ListGalleryAttachments(ctx context.Context, t *Tricount) ([]*Ga
 // Whether this does anything is doubtful. Against an anonymous device the
 // upload returns 200 with a UUID and the matching delete returns 200, but the
 // image never appears in ListGalleryAttachments or in the registry payload, so
-// nothing observable is created. It may need a real bunq account. Attachments
-// on transactions, which UploadTransactionAttachment handles, do work — use
-// those instead.
+// nothing observable is created, while images added from the Tricount app do
+// appear there. It may need a real bunq account. Attachments on transactions,
+// which UploadTransactionAttachment handles, do work — use those instead.
 func (c *Client) UploadGalleryAttachment(ctx context.Context, t *Tricount, r io.Reader, contentType string) (string, error) {
 	payload, err := readAttachment(t, r, contentType)
 	if err != nil {
@@ -161,7 +164,10 @@ func (c *Client) UploadGalleryAttachment(ctx context.Context, t *Tricount, r io.
 	return decodeUUID(body)
 }
 
-// DeleteGalleryAttachment permanently removes a gallery image.
+// DeleteGalleryAttachment permanently removes a gallery image, named by its
+// GalleryAttachment.UUID. Deleting works on images added from the Tricount
+// app. An unknown uuid gets a 404 whose message says the photo is already
+// removed.
 func (c *Client) DeleteGalleryAttachment(ctx context.Context, t *Tricount, uuid string) error {
 	if err := checkTricount(t); err != nil {
 		return err

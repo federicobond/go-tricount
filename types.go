@@ -158,9 +158,10 @@ type Transaction struct {
 // GalleryAttachment is an image attached to a tricount's gallery rather than
 // to a particular transaction.
 type GalleryAttachment struct {
-	AttachmentID int64  `json:"attachment_id"`
-	UUID         string `json:"uuid"`
-	ContentType  string `json:"content_type"`
+	AttachmentID int64 `json:"attachment_id"`
+	// UUID names the gallery entry: DeleteGalleryAttachment takes it.
+	UUID        string `json:"uuid"`
+	ContentType string `json:"content_type"`
 	// OriginalURL is the ORIGINAL entry of the attachment's URL list.
 	OriginalURL string `json:"original_url"`
 	// UploaderUUID is the membership UUID of whoever uploaded it.

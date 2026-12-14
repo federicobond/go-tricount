@@ -140,3 +140,39 @@ func TestLiveGalleryAttachment(t *testing.T) {
 		"The gallery endpoints do not persist for an anonymous device; "+
 		"UploadGalleryAttachment's doc comment records this.", len(list), uuid)
 }
+
+// TestLiveGalleryRead checks that the registry and the gallery endpoint agree
+// on the fixture's gallery. It only reads: images get there from the Tricount
+// app, since uploads from this client never appear.
+func TestLiveGalleryRead(t *testing.T) {
+	c := liveClient(t)
+	tri := liveTricount(t)
+
+	list, err := c.ListGalleryAttachments(context.Background(), tri)
+	if err != nil {
+		t.Fatalf("ListGalleryAttachments: %v", err)
+	}
+	if len(list) == 0 {
+		t.Skip("the fixture's gallery is empty; add a photo from the Tricount app")
+	}
+	if len(tri.Gallery) != len(list) {
+		t.Fatalf("registry holds %d gallery attachments, the listing %d", len(tri.Gallery), len(list))
+	}
+	listed := map[string]*GalleryAttachment{}
+	for _, g := range list {
+		listed[g.UUID] = g
+	}
+	for _, g := range tri.Gallery {
+		l, ok := listed[g.UUID]
+		if !ok {
+			t.Errorf("registry gallery attachment %s is not in the listing", g.UUID)
+			continue
+		}
+		if *l != *g {
+			t.Errorf("registry %+v, listing %+v", g, l)
+		}
+		if g.AttachmentID == 0 || g.OriginalURL == "" {
+			t.Errorf("gallery attachment %+v lacks an id or an ORIGINAL url", g)
+		}
+	}
+}
