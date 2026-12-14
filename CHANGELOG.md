@@ -6,6 +6,15 @@ Notable changes to go-tricount, library and command line. Format per
 
 ## [Unreleased]
 
+### Fixed
+
+- `GetTricount` no longer fails on a tricount with gallery photos. The
+  registry payload sends gallery entries without the
+  `{"RegistryGalleryAttachment": ...}` wrapper the rest of the API uses.
+- `GalleryAttachment.UUID` is the gallery entry's uuid, which
+  `DeleteGalleryAttachment` takes. It used to be the stored file's uuid, which
+  the delete endpoint rejects with a 404 saying the photo is already removed.
+
 ## [0.2.1] - 2026-12-14
 
 ### Fixed

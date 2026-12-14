@@ -88,10 +88,10 @@
 //
 // Two documented corners of the API do nothing useful, both confirmed against
 // the live API rather than assumed. The settlement endpoints return 404 "Route
-// not found"; use Settle, which computes the plan locally. The gallery
-// endpoints accept an upload and return a UUID but never list anything; use
-// transaction attachments instead. Both are described on the methods
-// themselves.
+// not found"; use Settle, which computes the plan locally. A gallery upload
+// returns a UUID but the image never appears, although images added from the
+// Tricount app can be listed and deleted; use transaction attachments instead.
+// Both are described on the methods themselves.
 //
 // Destroying a tricount is a third: DeleteTricount reports success but the
 // tricount survives, readable and writable through its sharing token. See

@@ -1,6 +1,7 @@
 package tricount
 
 import (
+	"encoding/json"
 	"os"
 	"testing"
 	"time"
@@ -211,8 +212,9 @@ func TestDecodeGallery(t *testing.T) {
 	if g.AttachmentID != 12345 {
 		t.Errorf("AttachmentID = %d", g.AttachmentID)
 	}
-	if g.UUID != "eeeeeeee-0000-4000-8000-000000000005" {
-		t.Errorf("UUID = %q", g.UUID)
+	// The gallery entry's uuid, not the attachment's: the delete path takes it.
+	if g.UUID != "ffffffff-0000-4000-8000-000000000006" {
+		t.Errorf("UUID = %q, want the gallery entry's", g.UUID)
 	}
 	if g.ContentType != "image/jpeg" {
 		t.Errorf("ContentType = %q", g.ContentType)
@@ -275,5 +277,35 @@ func TestArchivedStatus(t *testing.T) {
 	}
 	if tri.LinkedMember() != nil {
 		t.Error("LinkedMember should be nil when nothing is linked")
+	}
+}
+
+// TestDecodeGallerySkipsEmpty covers gallery elements that decode but name no
+// gallery entry: each is skipped.
+func TestDecodeGallerySkipsEmpty(t *testing.T) {
+	body := []byte(`{"id": 1, "uuid": "r", "title": "Trip", "currency": "EUR", "created": "2024-01-02 03:04:05.000000",
+		"all_registry_gallery_attachment": [
+			null,
+			{},
+			{"RegistryGalleryAttachment": {"uuid": "wrapped", "attachment": {"id": 12}}},
+			{"uuid": "ffffffff-0000-4000-8000-000000000007", "membership_uuid": "aaaaaaaa-0000-4000-8000-000000000001",
+			 "attachment": {"id": 777, "content_type": "image/png", "uuid": "eeeeeeee-0000-4000-8000-000000000007",
+			  "urls": [{"type": "ORIGINAL", "url": "https://example.invalid/a.png"}]}}
+		]}`)
+	var w wireRegistry
+	if err := json.Unmarshal(body, &w); err != nil {
+		t.Fatalf("decoding: %v", err)
+	}
+	tri, err := w.toDomain()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(tri.Gallery) != 1 {
+		t.Fatalf("got %d gallery attachments %+v, want only the valid one", len(tri.Gallery), tri.Gallery)
+	}
+	g := tri.Gallery[0]
+	if g.UUID != "ffffffff-0000-4000-8000-000000000007" || g.AttachmentID != 777 || g.ContentType != "image/png" ||
+		g.OriginalURL != "https://example.invalid/a.png" || g.UploaderUUID != "aaaaaaaa-0000-4000-8000-000000000001" {
+		t.Errorf("gallery attachment %+v", g)
 	}
 }

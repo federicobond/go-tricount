@@ -173,6 +173,7 @@ func TestListGalleryAttachments(t *testing.T) {
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		path = r.URL.Path
 		w.Write([]byte(`{"Response":[{"RegistryGalleryAttachment":{
+			"uuid":"gallery-uuid",
 			"membership_uuid":"u-alice",
 			"attachment":{"id":12345,"uuid":"att-uuid","content_type":"image/jpeg",
 			  "urls":[{"type":"THUMBNAIL","url":"https://example.invalid/t.jpg"},
@@ -192,8 +193,8 @@ func TestListGalleryAttachments(t *testing.T) {
 		t.Fatalf("got %d attachments, want 1", len(list))
 	}
 	g := list[0]
-	if g.AttachmentID != 12345 || g.UUID != "att-uuid" {
-		t.Errorf("attachment = %+v", g)
+	if g.AttachmentID != 12345 || g.UUID != "gallery-uuid" {
+		t.Errorf("attachment = %+v, want UUID to be the gallery entry's", g)
 	}
 	if g.OriginalURL != "https://example.invalid/o.jpg" {
 		t.Errorf("OriginalURL = %q, want the ORIGINAL entry, not the thumbnail", g.OriginalURL)
@@ -246,13 +247,13 @@ func TestDeleteGalleryAttachment(t *testing.T) {
 	})
 	tri := entryTestTricount()
 
-	if err := c.DeleteGalleryAttachment(context.Background(), tri, "att-uuid"); err != nil {
+	if err := c.DeleteGalleryAttachment(context.Background(), tri, "gallery-uuid"); err != nil {
 		t.Fatalf("DeleteGalleryAttachment: %v", err)
 	}
 	if method != http.MethodDelete {
 		t.Errorf("method = %s, want DELETE", method)
 	}
-	if path != "/v1/user/79290957/registry/1/gallery-attachment/att-uuid" {
+	if path != "/v1/user/79290957/registry/1/gallery-attachment/gallery-uuid" {
 		t.Errorf("path = %q", path)
 	}
 
