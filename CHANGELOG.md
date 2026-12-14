@@ -6,6 +6,8 @@ Notable changes to go-tricount, library and command line. Format per
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-14
+
 ### Fixed
 
 - `GetTricount` no longer fails on a tricount with gallery photos. The
@@ -59,7 +61,8 @@ Notable changes to go-tricount, library and command line. Format per
 Initial release: the client, exact decimal amounts, and a read-only
 `tricount-cli`.
 
-[Unreleased]: https://github.com/federicobond/go-tricount/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/federicobond/go-tricount/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/federicobond/go-tricount/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/federicobond/go-tricount/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/federicobond/go-tricount/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/federicobond/go-tricount/releases/tag/v0.1.0
