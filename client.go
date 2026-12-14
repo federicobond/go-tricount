@@ -14,8 +14,10 @@ const (
 	defaultBaseURL = "https://api.tricount.bunq.com"
 
 	// defaultUserAgent mimics the Tricount Android app. The API rejects
-	// clients that do not identify themselves as the app.
-	defaultUserAgent = "com.bunq.tricount.android:RELEASE:7.0.7:3174:ANDROID:13:C"
+	// clients that do not identify themselves as the app, and answers 422
+	// "Please update your app" once the build number (the fourth field)
+	// falls below the minimum it accepts: bump it to a current release.
+	defaultUserAgent = "com.bunq.tricount.android:RELEASE:14.10.1:4160:ANDROID:13:C"
 
 	// clientRequestID is a constant lifted from the app. The API requires
 	// the header but does not require it to vary per request.

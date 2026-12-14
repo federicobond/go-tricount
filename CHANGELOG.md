@@ -6,6 +6,12 @@ Notable changes to go-tricount, library and command line. Format per
 
 ## [Unreleased]
 
+### Fixed
+
+- The default User-Agent claims app 14.10.1 (build 4160). Since late
+  November 2026 the API answers every request from build 3174 with
+  `http 422: Please update your app`.
+
 ## [0.2.0] - 2026-10-16
 
 ### Added
