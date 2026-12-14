@@ -6,6 +6,8 @@ Notable changes to go-tricount, library and command line. Format per
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-14
+
 ### Fixed
 
 - The default User-Agent claims app 14.10.1 (build 4160). Since late
@@ -48,6 +50,7 @@ Notable changes to go-tricount, library and command line. Format per
 Initial release: the client, exact decimal amounts, and a read-only
 `tricount-cli`.
 
-[Unreleased]: https://github.com/federicobond/go-tricount/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/federicobond/go-tricount/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/federicobond/go-tricount/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/federicobond/go-tricount/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/federicobond/go-tricount/releases/tag/v0.1.0
